@@ -49,12 +49,14 @@ export default function MobileMenu({
         <nav aria-label="Main" className="px-6">
           <Accordion type="multiple">
             {links.map((link) => {
+              // Same as the desktop nav: the current link is white, the
+              // others turn white on hover.
               const color = link.current
-                ? "text-neutral-050"
-                : "text-neutral-300 hover:text-neutral-050";
+                ? "text-neutral-000"
+                : "text-neutral-300 hover:text-neutral-000";
               return link.items?.length ? (
                 <AccordionItem key={link.label} value={link.label}>
-                  <AccordionTrigger className={`${row} ${color} data-[state=open]:text-neutral-050`}>
+                  <AccordionTrigger className={`${row} ${color} data-[state=open]:text-neutral-000`}>
                     {link.label}
                   </AccordionTrigger>
                   <AccordionContent>
@@ -64,7 +66,7 @@ export default function MobileMenu({
                           <SheetClose asChild>
                             <a
                               href="#"
-                              className="block rounded-default py-2 pl-4 text-300 leading-[22px] font-light text-neutral-300 transition-colors duration-300 hover:text-neutral-050 focus-visible:outline-(length:--border-weight-focus) focus-visible:outline-primary-200"
+                              className="block rounded-default py-2 pl-4 text-300 leading-[22px] font-light text-neutral-300 transition-colors duration-300 hover:text-neutral-000 focus-visible:outline-(length:--border-weight-focus) focus-visible:outline-primary-200"
                             >
                               {item}
                             </a>
@@ -93,7 +95,7 @@ export default function MobileMenu({
           <SheetClose asChild>
             <a
               href="#"
-              className={`mt-2 flex items-center gap-2 rounded-default py-4 ${row} text-neutral-300 hover:text-neutral-050 focus-visible:outline-(length:--border-weight-focus) focus-visible:outline-primary-200`}
+              className={`mt-2 flex items-center gap-2 rounded-default py-4 ${row} text-neutral-300 hover:text-neutral-000 focus-visible:outline-(length:--border-weight-focus) focus-visible:outline-primary-200`}
             >
               <SearchIcon className="size-6" />
               Search

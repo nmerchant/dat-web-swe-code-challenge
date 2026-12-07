@@ -23,16 +23,16 @@ Type styles used (size / line height):
 
 | Use | Desktop | Phone |
 |---|---|---|
-| H1 (hero) | 60 / 72, black weight (48 / 56 at 960) | 34 / 36 |
+| H1 (hero) | 60 / 72, black weight (48 / 56 at 960) | 34 / 36 in the frame; built to scale with the screen (see Ticket 3) |
 | H2 (features heading) | 34 / 36, bold | 20 / 24, black weight |
 | Spotlight heading (H2) | 24 / 28, black weight | 16 / 22 (the layer stores a stale 24) |
 | Form heading | 24 / 28, black weight | 24 / 28 |
 | Card title | 20 / 24, black weight | 16 / 22 |
 | Body | 16 / 22 | 14 / 20 or 16 / 22 |
 | Hero paragraph | 16 / 22 | 16 / 22 |
+| Small (consent, sticky bar text) | 14 / 20 | 14 / 20 |
 
 Read sizes from the text style a layer is linked to, not the size stored on the layer. Some layers keep an old size (for example 18px on the hero paragraph) that Figma no longer shows because the linked style overrides it. The same goes for fills: the hero button stores a solid blue but is linked to a gradient style.
-| Small (consent, sticky bar text) | 14 / 20 | 14 / 20 |
 
 ## Tickets
 
@@ -66,8 +66,8 @@ Build order: 1 first, then 2 to 8 in any order, then 9 and 10. 11 is extra credi
   - Primary: "Gradient/Blue 5" fill (`primary-500` to purple, left to right), light text, 36px tall, padding 8 / 24. Every primary button on the page overrides the component's solid fill with this style; the form's Submit is a different component and stays solid
   - Outline (nav Login): 1px light border, transparent fill
   - Ghost (sticky bar "Learn more"): text only, padding 8 / 0
-  - Hover `primary-400`, pressed `primary-700`, keyboard focus 4px `primary-200` ring (`--border-weight-focus`)
-  - Ghost hover: text shifts to `neutral-100` (the prototype swaps to `primary-300`; pick one and note it)
+  - Hover `primary-400`, pressed `primary-700`, keyboard focus 4px `primary-200` outline (`--border-weight-focus`)
+  - Ghost hover: **Decided** `primary-300` (the prototype's choice; the component's `neutral-100` barely differs from the resting text). Reasoning in `SPEC.md`
 - [x] Section divider: 1px `neutral-200`, inset 62px on desktop, 48px on tablet, 16px on phone. Done: `components/Divider.tsx`, measured 328 / 864 / 1316 at 360 / 960 / 1440. Goes above each spotlight and above the form
 - [x] Export images from the Figma file to `public/` (hero image, three feature screenshots, spotlight background). Done: original PNGs in `public/images/`, served through `next/image` (WebP, sized per screen)
   - `hero.png`: hero
@@ -149,7 +149,7 @@ Done: `components/Spotlight.tsx`. Measured at 360 / 960 / 1440: section heights 
   - Focus: 2px `primary-500` border; an empty field keeps its label inside, as drawn
   - Filled: label floats to the top border at 12 / 16 (`primary-500` while focused)
   - Error: red border and label (`#e10600`), 2px when focused; helper text 12 / 16 under the field (the component's hidden "Helper text" row)
-- [x] "Authority Needed?" group: Trucker, Broker, Other; 16px square checkboxes, 14 / 20 labels, 32px apart in a row; stacked 16px apart on phone. Error uses the "Checkbox Error" variant (red border)
+- [x] "Authority Needed?" group: Trucker, Broker, Other; 16px square checkboxes, 14 / 20 labels, 32px apart in a row; stacked 16px apart on phone. Error uses the "Checkbox Error" variant (red border). A restyled native checkbox (a shadcn Checkbox was tried and reverted by Neil: no gain over native, and more JavaScript)
 - [x] Consent text 14 / 20
 - [x] Full-width Submit button, 36px tall
 - [x] Validation on submit (custom, `noValidate`): required fields, email format, 10-digit US phone, at least one authority type. Errors tied to fields with `aria-invalid` and `aria-describedby`; focus moves to the first invalid field; a message clears as soon as its field is fixed. Submit goes nowhere, per the brief
@@ -190,8 +190,11 @@ Checked headless (Playwright + axe-core 4.14, WCAG 2.2 AA + best practice) at 32
 
 ### 10. Docs
 
-- [ ] `README.md`: prerequisites and run steps
-- [ ] `SPEC.md`: AI prompts, token judgment calls, interaction decisions, assumptions
+- [x] `README.md`: overview of the main files, prerequisites, run steps, lint; no tests in this pass
+- [x] `SPEC.md`: written by Neil; AI changes only with his approval. Line 53 (phone feature cards) reworded as a decision; more example prompts proposed
+- [x] Docs reviewed against what was built; stale PLAN entries updated (ghost hover, phone H1, client components, footer height, token gaps)
+- [x] Cleanup: personal `allowedDevOrigins` removed from `next.config.ts`; unused `lucide-react` uninstalled and dropped from `components.json`; accidental `CHALLENGE.md` edit reverted
+- [x] Final checks: `npm run lint` clean, `npm run build` succeeds (page prerendered as static), production server: no console errors or failed requests at 360 / 960 / 1440, axe clean, full submit flow works
 
 ### 11. Extra credit: build the header and footer
 
@@ -203,8 +206,8 @@ Done ahead of 9 and 10, at Neil's request. Replaces the static images from ticke
   - Tablet: 16 / 28 links, 16px gaps, 24px padding, 29px logo
   - Phone: 76px, 33px logo plus a menu button opening a right-side Sheet: links (menus as an Accordion), Search, then full-width Login / Sign up. Focus trapped, Escape and backdrop close, focus returns to the button, choosing a link closes it
   - Menus: `content.json` flags Products, Solutions, Resources with `hasMenu` but gives no items, so each borrows the footer column with the same heading. Solutions has no column, so it is a plain link
-  - Current link (`current` in `content.json`) is near-white with `aria-current="page"`; the Figma frames disagree on which link is current
-  - Hover (and an open dropdown): near-white, bold, 1px underline 2px below the baseline, as the Figma nav component draws "Products". A hidden bold copy of each label (`.nav-label::after`, empty alt text so screen readers skip it) reserves the bold width, so nothing shifts. Uses a named Tailwind group (`group/link`) because shadcn's list also carries `group`
+  - Current link (`current` in `content.json`) is white (`neutral-000`) with `aria-current="page"`: this is the Solutions page (Neil confirmed); the Figma frames disagree on which link is current
+  - Hover (and an open dropdown): the link turns white (`neutral-000`) and gets the Figma 1px underline 2px below the baseline (desktop; the phone menu only turns white). The Figma nav also draws it bold; Neil left the bold off because it widens the word (the earlier reserved-width `.nav-label` trick is removed)
   - Sign up is a new `solid` Button variant (drawn plain `primary-500`, no gradient); Search is a link to `#`
   - Logo rebuilt as SVG from the Figma vector data (`public/images/dat-logo.svg`)
 - [x] Footer (`Footer.tsx`)
@@ -213,21 +216,21 @@ Done ahead of 9 and 10, at Neil's request. Replaces the static images from ticke
   - Columns 128px, 48px apart, with headings on one row and a full-width rule under them (CSS subgrid, so each column stays one heading plus list in the markup); 2 x 2 grid on phone (phone layout is ours; the 360 frame has no footer)
   - Social icons extracted from Figma; App Store and Google Play badges are the official artwork (Wikimedia Commons SVGs), replacing the Figma badge whose text wraps; review badges exported from Figma
   - Small text uses `neutral-400` instead of the design's `neutral-500` (3.7:1, below AA)
-  - A few px taller than the 651px frame at 1440: our rules take 1px each where Figma's take none
+  - 696px tall at 1440 vs the 651px frame: mostly the 8px between column links added for WCAG target size (Ticket 9), plus 1px per rule where Figma's rules take none
 - [x] Verified headless at 360 / 960 / 1440: sizes match the frames, dropdowns open on hover and keyboard and close on leave and Escape, mobile Sheet focus trap holds, no console errors
-- [ ] Record in `SPEC.md` (pending Neil's approval of the wording)
+- [x] Recorded in `SPEC.md` (dropdowns, mobile menu, search, hover jitter, footer contrast and spacing, badges)
 
 ## Design issues to decide
 
 | Issue | What the file shows | Recommendation |
 |---|---|---|
 | H1 size | Resolved: the 34px on the 1440 layer is a stale value; its linked text style is 60 / 72. The 960 frame's style is 48 / 56 | Built from the linked styles |
-| Stale phone copy | Two phone feature cards have leftover text ("Make & send awards") | Use `content.json` |
+| Stale phone copy | Two phone feature cards have leftover text ("Make & send awards") | **Decided:** `content.json` at every width |
 | Phone feature card styles | On phone, cards 1 and 2 use 16 / 22 titles and 14 / 20 text; card 3 uses the desktop 20 / 24 and 16 / 22 | All three use cards 1 and 2's styles, so the row is consistent |
 | No hint the phone row scrolls | With 328px cards and a 40px gap, the second card starts at 384px, off a 360px screen, so nothing shows there is more to swipe | **Decided:** one full-width card at a time with no peeking, and page dots under the row |
 | Nav active state | The design highlights Products; `content.json` marks Solutions as current | Follow the JSON |
 | Tablet nav label | The tablet nav component says "Support"; the page overrides it to "Contact" | Use "Contact" |
-| Phone sticky bar | 236px tall, about a third of a phone screen | Consider a compact version; note it in `SPEC.md` |
+| Phone sticky bar | 236px tall, about a third of a phone screen | **Decided:** keep it as designed and pinned at every width (Neil) |
 | Checkboxes or radios | "Authority Needed?" uses checkbox components | Keep checkboxes (multiple selections allowed as drawn) |
 | Field labels | Form fields in the design all read "Label" | Use the labels in `content.json` |
 | Prototype spotlight images | The "Prototype" frame (Designs page, far left of the canvas, a 1440 x 888 window whose content scrolls inside it) has an older three-image collage in both spotlights. It only shows when the prototype is played, so it's invisible on the canvas. The 1440, 960 and 360 frames show one product screenshot each | Follow the three frames |
@@ -245,7 +248,7 @@ A "nearest token choice" means picking the token in `styles/tokens.css` closest 
 | `#9900e0` | End of the "Gradient/Blue 5" style on the hero and sticky bar buttons (starts at `primary-500`) | None; no purple in the tokens | **Decided:** new value `--color-gradient-blue-end`. Hover and pressed keep the component's solid `primary-400` / `primary-700`. The gradient is blended in sRGB, as Figma does |
 | Sequel Sans | All text | `--font-family-base` (system font stack) | Text widths and line wraps will differ slightly from the design |
 
-Both live in `app/globals.css`, leaving `tokens.css` untouched. `--color-surface-dark` is an alias that points at an existing token (no new raw value); `--color-error` is the only genuinely new value. Reasoning is in `SPEC.md` under "Design token usage".
+All live in `app/globals.css`, leaving `tokens.css` untouched. `--color-surface-dark` is an alias that points at an existing token (no new raw value); `--color-error` and `--color-gradient-blue-end` are the only genuinely new values. Reasoning is in `SPEC.md` under "Design token usage".
 
 ## Performance decisions
 
@@ -256,9 +259,9 @@ Choices made along the way that keep the page fast. Each one is measured or chec
 | Images served through `next/image` | The PNGs from the Figma file are converted to WebP at the size each screen needs. The 1.5MB spotlight background loads as about 24KB on a phone and 50KB on desktop |
 | `content.json` read on the server (`lib/content.ts`, marked `server-only`) | The page is rendered to HTML at build time. The JSON is never sent to the browser and there is no fetch on load. Checked: it does not appear in the client JavaScript |
 | Starter's Geist fonts removed | The tokens use the system font stack, so the page downloads no font files and text shows immediately |
-| Server components by default | Sections ship no JavaScript of their own. The only client component so far is the small phone swipe row (`SwipeRow`), which tracks the card in view with an `IntersectionObserver` rather than a scroll listener |
+| Server components by default | Hero, Features, Spotlight, CtaBar, Footer and the header shell ship no JavaScript of their own. Client components are only where there is interaction: the phone swipe row (`SwipeRow`, which tracks the card in view with an `IntersectionObserver` rather than a scroll listener), the authority form, and the nav (`DesktopNav`, `MobileMenu` on Radix) |
 | Tailwind | Only the classes the page uses end up in the CSS file |
 | Layout values switch through CSS variables (`--page-gutter`, `--section-space`) | One class per element (`px-gutter`, `py-section`) instead of a class per breakpoint, so the markup and CSS stay smaller |
 | Unused starter files removed | The five starter SVGs in `public/` are gone |
 | Hero image uses `preload` | It's the largest thing on screen when the page opens, so the browser starts fetching it from the `<head>` instead of waiting to find the `<img>` |
-| Icons inlined as SVG | The few Material icons the design uses are copied in as small SVGs instead of installing an icon package |
+| Icons inlined as SVG | The few Material and social icons the design uses are copied in as small SVGs (`components/icons.tsx`) instead of installing an icon package (shadcn's default `lucide-react` was removed) |

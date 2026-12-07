@@ -21,26 +21,14 @@ export type MenuLink = NavLink & { items?: string[] };
   menu). The dropdown keeps the nav's dark surface and font, one step
   smaller, so it reads as part of the bar.
 
-  The current page's link is near-white with aria-current; the others are
-  neutral-300. On hover (and while a dropdown is open) a link turns
-  near-white, bold and underlined, as the Figma nav component draws it:
-  a 1px underline about 2px below the baseline.
+  Links are neutral-300 and turn white and underlined on hover (and while a
+  dropdown is open): the Figma nav's 1px underline about 2px below the
+  baseline. The Figma nav also turns them bold, but going bold widens the
+  word, so that is left off. The current page's link (Solutions) stays
+  white, with aria-current.
 */
 const linkType =
-  "group/link text-300 leading-7 font-light desktop:text-400 desktop:leading-6 transition-colors duration-300";
-
-// The label's bold width is reserved by a hidden bold copy (.nav-label in
-// globals.css), so going bold on hover doesn't shift the other links.
-const labelHover =
-  "nav-label decoration-1 underline-offset-2 group-hover/link:font-bold group-hover/link:underline group-data-[state=open]/link:font-bold group-data-[state=open]/link:underline";
-
-function Label({ text }: { text: string }) {
-  return (
-    <span className={labelHover} data-text={text}>
-      {text}
-    </span>
-  );
-}
+  "text-300 leading-7 font-light decoration-1 underline-offset-2 hover:underline data-[state=open]:underline desktop:text-400 desktop:leading-6 transition-colors duration-300";
 
 export const navVariant = (action: Action) =>
   // The nav's Sign up is drawn solid; content.json calls it "primary".
@@ -59,16 +47,16 @@ export default function DesktopNav({
         <NavigationMenuList className="gap-4 desktop:gap-12">
           {links.map((link) => {
             const color = link.current
-              ? "text-neutral-050"
-              : "text-neutral-300 hover:text-neutral-050";
+              ? "text-neutral-000"
+              : "text-neutral-300 hover:text-neutral-000";
             return (
               <NavigationMenuItem key={link.label}>
                 {link.items?.length ? (
                   <>
                     <NavigationMenuTrigger
-                      className={`${linkType} ${color} data-[state=open]:text-neutral-050 [&>svg]:text-neutral-200`}
+                      className={`${linkType} ${color} data-[state=open]:text-neutral-000 [&>svg]:text-neutral-200`}
                     >
-                      <Label text={link.label} />
+                      {link.label}
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="min-w-56 p-2">
                       <ul>
@@ -76,7 +64,7 @@ export default function DesktopNav({
                           <li key={item}>
                             <NavigationMenuLink
                               href="#"
-                              className="px-4 py-2 text-200 leading-5 font-light text-neutral-300 hover:bg-neutral-700 hover:text-neutral-050 desktop:text-300 desktop:leading-[22px]"
+                              className="px-4 py-2 text-200 leading-5 font-light text-neutral-300 hover:bg-neutral-700 hover:text-neutral-000 desktop:text-300 desktop:leading-[22px]"
                             >
                               {item}
                             </NavigationMenuLink>
@@ -91,7 +79,7 @@ export default function DesktopNav({
                     aria-current={link.current ? "page" : undefined}
                     className={`${linkType} ${color}`}
                   >
-                    <Label text={link.label} />
+                    {link.label}
                   </NavigationMenuLink>
                 )}
               </NavigationMenuItem>
@@ -103,7 +91,7 @@ export default function DesktopNav({
       <a
         href="#"
         aria-label="Search"
-        className="flex size-6 items-center justify-center rounded-default text-neutral-300 transition-colors duration-300 hover:text-neutral-050 focus-visible:outline-(length:--border-weight-focus) focus-visible:outline-primary-200"
+        className="flex size-6 items-center justify-center rounded-default text-neutral-300 transition-colors duration-300 hover:text-neutral-000 focus-visible:outline-(length:--border-weight-focus) focus-visible:outline-primary-200"
       >
         <SearchIcon className="size-6" />
       </a>

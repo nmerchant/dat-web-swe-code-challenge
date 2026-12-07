@@ -172,25 +172,6 @@ body {
   stop lights up at 0s, 0.66s and 1.32s.
 */
 @layer components {
-  /* Header link label: an invisible bold copy of the text sits under it with
-     no height, so the label is always as wide as its bold hover state and
-     neighbors don't move when it turns bold. */
-  .nav-label {
-    display: inline-flex;
-    flex-direction: column;
-  }
-  .nav-label::after {
-    content: attr(data-text);
-    /* Empty alt text keeps the copy out of the link's accessible name. */
-    content: attr(data-text) / "";
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    font-weight: var(--font-weight-bold);
-    user-select: none;
-    pointer-events: none;
-  }
-
   .lane-loader .lane-load {
     stroke-dasharray: 10 100;
     stroke-dashoffset: 10;
