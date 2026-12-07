@@ -17,7 +17,7 @@
 2. "Analyze the Figma design, and break it down into user stories, and further into individual deliverable tasks as necessary.  For example: sticky header, hero section, authority form"
      - This prompt generated a list of tasks and subtasks to cover all aspects of the page, saved as 'PLAN.md'.  An actual list of user stories is generated, with story statements: "As a broker, I want navigation always in reach so that I can move around the site from anywhere on the page."
 3. "Should we use Tailwind here?"
-     - Claude recommended CSS Modules instead, arguing that `var(--token)` in plain CSS makes token usage easier for a reviewer to see, and that the design's one-off pixel values would become arbitrary Tailwind values. I overrode this and kept Tailwind, but adopted its suggestions for implementing into Tailwind cleanly by using `@theme` mappings.
+     - Claude recommended CSS Modules instead so token usage easier for a reviewer to see, and that the design's one-off pixel values would become arbitrary Tailwind values. I overrode this and kept Tailwind, but went with its suggestions for implementing into Tailwind cleanly by using `@theme` mappings.
 4. "Do not make any changes to SPEC.md without approval."
      - This file is meant specifically for me to explain my thought process, not to be used by the AI models as their ledger or a place to dump slop.  Any AI changes to this file should be minimal, and must at least be filtered by my brain and align with what I'm actually thinking.
 5. "Make note of any specific decisions related to performance, etc at the bottom of PLAN.md."
@@ -38,17 +38,25 @@
 - **Error red (`#e10600`):** the tokens have no red at all, only blues and grays, so we added this as a one-off.  AI noted that it "has 4.97:1 contrast on white", which passes WCAG AA requirements for people with visual disabilities.
 - **Button gradient:** the primary buttons use the Figma style "Gradient/Blue 5", which runs from `primary-500` to a purple (`#9900e0`) that isn't in the tokens. It's defined once as `--color-gradient-blue-end`. Hover and pressed keep the component's solid colors, so there's still a visible change.
 - **Font family:** the design uses Sequel Sans, which isn't in the tokens, so text uses `--font-family-base` (the system font stack). It runs wider, so some text wraps a little differently than in the design, and body text looks slightly heavier (Sequel Sans "Book" is lighter than most fonts' regular weight).
+- **Phone headline size:** the difference in font made the hero headline look quite small on phones, so I applied a custom scaling solution to it so it looks a little better and more like a header. It scales with the screen width instead of using a fixed token size, so it fills the row the way the 360 frame does on any phone (the design's 34px only fits that on a 360px screen).
 
 ## Interaction & UX decisions
 
 <!-- The design doesn't spell out every interaction. What did you decide,
      and why? -->
-- Search - what happens when you click the search icon?  Does it show a search bar on top of the nav?  Does it appear anchored to the bottom of the navbar?  Should we use an animation?
-- Navigation dropdowns - what kind of UI treatment?  We can keep it simple and use the same font and container styling, but slightly smaller size for the dropdown items to maintain visual hierarchy of elements.
+- Navigation dropdowns - `content.json` marks Products, Solutions and Resources as having menus but gives no items, so each menu reuses the footer column with the same heading. Solutions has no matching column, so it's a plain link. Dropdown items use the nav's font and dark container, one size smaller. Built with shadcn (Radix) Navigation Menu, which handles hover, keyboard and Escape.
+- Nav link hover - matches the Figma treatment (bold and underlined), but it doesn't look great: going bold changes how much horizontal space the text takes up, so the word visibly widens on hover, which reads as a jitter.
+- Mobile menu - the menu button opens a panel from the right (shadcn Sheet). Menus expand in place, and Login / Sign up sit at the bottom. Focus stays inside the panel until it closes.
+- Search - I did not implement the search bar as part of the nav. The search icon is a link with no behavior.  We could implement it by displaying it over the navigation links, or by anchoring it underneath the navbar so it doesn't cover any links.
+- Footer text contrast - the design's gray text (`neutral-500`) is 3.7:1 on the footer, below WCAG AA, so it uses `neutral-400` (5.3:1).
+- Footer link spacing - the design stacks the footer column links with no space between them, which fails the WCAG 2.2 AA minimum target size (24px, 2.5.8). I added 8px between the links so they pass, which makes the footer a bit taller than the design. The AA failure in the design should get approval before this ships.
+- Section dividers - the dividers between sections (and between the footer rows) are `<hr>` elements, so screen readers announce each one as "separator". The sections are already separated by their headings, so these announcements don't add anything; they could be hidden from screen readers with no visual change.
+- App store badges - the Figma App Store badge's text wraps oddly, so both badges use the official Apple and Google artwork.
 - Mobile - triple-feature section.  What kind of UX treatment should that get?  Assuming something simple works like swipe to pan, and rubber band at the edges.
 - Feature row dots (phone) - each dot has a 24px tap target, following the WCAG 2.2 AA target size guideline (2.5.8), so they're easy to tap without hitting the wrong one.
-- Authority form - what happens the form gets submitted?  Slowly shrink the section and show a 'Thanks for your submission!' message.
+- Authority form submit - the form doesn't send anywhere (per the brief), so a 2-second wait stands in for the request. The button shows a custom loader themed on a freight lane (a load travelling between three stops), then the section shrinks smoothly to a "Thanks for your submission!" message. With reduced motion turned on, the loader only pulses and the swap is instant.
 - Ghost button hover ("Learn more" in the sticky bar) - the Figma button component turns the text `neutral-100`, while the prototype frame turns it `primary-300`. I went with `primary-300`, since the near-white barely differs from the default text on the dark bar, and the blue clearly shows it's interactive.
+- Sticky "Get started today" bar - AI made the decision to have the bar stay pinned to the bottom of the screen and then sit above the footer once you scroll to it, instead of covering the footer. We kind of liked it, but it isn't in the design, so it would need approval before shipping.
 - "Get started" in the hero - scrolls smoothly down to the authority form, so the visitor sees where they went. If their system is set to reduce motion, it jumps straight there instead.
 - Button hover - the design swaps colors instantly. I added a 0.3s fade on hover and press so the change isn't abrupt. On the gradient buttons, both ends of the gradient fade to the solid hover color. The keyboard focus outline is excluded so it shows immediately.
 - Font - the page doesn't use the design's font (Sequel Sans). It uses the font defined in the provided tokens file, `--font-family-base` (the system font stack).
@@ -65,8 +73,14 @@
 - Images were not provided, only in the Figma file.  Zooming in on the Figma designs, the images looked high enough resolution to use for web.  These could be replaced with full-resolution versions, although I might discourage that just for the sake of file size bandwidth and page load times.
 - The third feature card's screenshot (`contract-bid.png`) is cropped to match the visual treatment in Figma. I truncated the actual image file, rather than cropping it in CSS. The browser downloads less, and the image keeps the same simple fit rule as the other cards.
 - Some of the colors in the Figma file did not have an exact match in the design system, so we picked the closest matches, or defined new ones where absolutely necessary.
+- "Authority Needed?" in the form is treated as required (at least one option), even though `data/content.json` doesn't mark it that way. A request for authority isn't useful without knowing which kind.
 - `data/content.json` is imported directly in a server-only module (`lib/content.ts`) and bundled at build time, so the browser never requests it and CORS can't occur. A real CMS would replace that import with a server-side fetch; the types and components stay the same.
 
 ## If I had more time
 
 <!-- Anything you'd change, refactor, or add. -->
+- Unit tests, to ensure any changes do not break existing functionality
+- Clean up typing, break them out into separate types files
+- Utilize Zod or similar validation library for authority form
+- Decide on UX treatment for search bar
+- Fade-in animations for loading images on slow devices

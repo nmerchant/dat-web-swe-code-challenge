@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "../styles/tokens.css";
 
 /*
@@ -138,8 +139,111 @@
   }
 }
 
+/* The pinned header covers the top of the screen (76px on phone, 64px
+   from 960) and the sticky "Get started today" bar covers the bottom
+   (236px on phone, 136px from 960, 120px at 1440). Reserving that space
+   means a focused field or a scrolled-to element (like the form that
+   "Get started" jumps to) never ends up hidden behind either one
+   (WCAG 2.4.11, Focus Not Obscured). */
+html {
+  scroll-padding-top: 76px;
+  scroll-padding-bottom: 236px;
+}
+@media (min-width: 60rem) {
+  html { scroll-padding-top: 64px; scroll-padding-bottom: 136px; }
+}
+@media (min-width: 90rem) {
+  html { scroll-padding-bottom: 120px; }
+}
+
 body {
   background: var(--color-neutral-000);
   color: var(--color-neutral-1000);
   font-family: var(--font-family-base);
+}
+
+/*
+  Authority form submit animations (components/AuthorityForm.tsx).
+  In the components layer so a utility like [animation-delay:...] can
+  override a value here.
+
+  Lane loader: a 10-unit "load" travels the 48-unit route (pathLength 48)
+  over 1.6s. The dash head passes the stops at 0, 24 and 48 units, so each
+  stop lights up at 0s, 0.66s and 1.32s.
+*/
+@layer components {
+  /* Header link label: an invisible bold copy of the text sits under it with
+     no height, so the label is always as wide as its bold hover state and
+     neighbors don't move when it turns bold. */
+  .nav-label {
+    display: inline-flex;
+    flex-direction: column;
+  }
+  .nav-label::after {
+    content: attr(data-text);
+    /* Empty alt text keeps the copy out of the link's accessible name. */
+    content: attr(data-text) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: var(--font-weight-bold);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .lane-loader .lane-load {
+    stroke-dasharray: 10 100;
+    stroke-dashoffset: 10;
+    animation: lane-travel 1.6s linear infinite;
+  }
+  .lane-loader .lane-stop {
+    opacity: 0.35;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lane-stop 1.6s linear infinite;
+  }
+  .lane-loader .lane-stop:nth-of-type(2) { animation-delay: 0.66s; }
+  .lane-loader .lane-stop:nth-of-type(3) { animation-delay: 1.32s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lane-loader .lane-load { display: none; }
+    .lane-loader .lane-stop { animation-duration: 2.4s; animation-name: lane-pulse; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .thanks-ring {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: draw 0.6s cubic-bezier(0.25, 1, 0.5, 1) 0.2s forwards;
+    }
+    .thanks-check {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: draw 0.35s ease-out 0.65s forwards;
+    }
+    .thanks-text {
+      opacity: 0;
+      animation: rise-in 0.4s cubic-bezier(0.25, 1, 0.5, 1) 0.75s forwards;
+    }
+  }
+}
+
+@keyframes lane-travel {
+  to { stroke-dashoffset: -48; }
+}
+@keyframes lane-stop {
+  0% { opacity: 1; transform: scale(1.35); }
+  25% { opacity: 0.35; transform: scale(1); }
+  100% { opacity: 0.35; transform: scale(1); }
+}
+@keyframes lane-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }

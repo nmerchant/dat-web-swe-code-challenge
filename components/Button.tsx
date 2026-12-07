@@ -9,7 +9,7 @@ import type { ButtonVariant } from "@/lib/content";
   spacing, 22px line height.
 */
 
-type Variant = ButtonVariant | "submit";
+type Variant = ButtonVariant | "solid" | "submit";
 type Size = "sm" | "md";
 
 const base =
@@ -27,6 +27,10 @@ const variants: Record<Variant, string> = {
   primary:
     "px-6 py-2 leading-4 tracking-[1.5px] bg-primary-500 bg-linear-to-r/srgb from-primary-500 to-gradient-blue-end text-neutral-050 " +
     "hover:from-primary-400 hover:to-primary-400 active:from-primary-700 active:to-primary-700",
+  // The nav's "Sign up" is drawn plain primary-500, without the gradient.
+  solid:
+    "px-6 py-2 leading-4 tracking-[1.5px] bg-primary-500 text-neutral-050 " +
+    "hover:bg-primary-400 active:bg-primary-700",
   outline:
     "px-6 py-2 leading-4 tracking-[1.5px] border border-neutral-050 text-neutral-050 " +
     "hover:border-primary-300 hover:text-primary-300 active:text-neutral-200 active:border-neutral-200",

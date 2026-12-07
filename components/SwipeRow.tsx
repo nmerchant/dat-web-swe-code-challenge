@@ -17,6 +17,18 @@ export default function SwipeRow({
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
+  const [scrollable, setScrollable] = useState(false);
+
+  // While the row scrolls (phone), it is a tab stop so keyboard users can
+  // scroll it with the arrow keys (WCAG 2.1.1). As a grid it isn't.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const check = () => setScrollable(list.scrollWidth > list.clientWidth + 1);
+    const observer = new ResizeObserver(check);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   // Watch which card is mostly in view inside the row.
   useEffect(() => {
@@ -132,7 +144,9 @@ export default function SwipeRow({
           an edge swipe can't trigger the browser's back gesture. */}
       <ul
         ref={listRef}
-        className="-mx-gutter flex snap-x snap-mandatory overscroll-x-none scroll-px-gutter gap-10 overflow-x-auto px-gutter [scrollbar-width:none] tablet:mx-0 tablet:grid tablet:grid-cols-3 tablet:gap-6 tablet:overflow-visible tablet:px-0"
+        tabIndex={scrollable ? 0 : undefined}
+        aria-label={scrollable ? "Features, scroll sideways for more" : undefined}
+        className="-mx-gutter flex focus-visible:outline-(length:--border-weight-focus) focus-visible:-outline-offset-2 focus-visible:outline-primary-200 snap-x snap-mandatory overscroll-x-none scroll-px-gutter gap-10 overflow-x-auto px-gutter [scrollbar-width:none] tablet:mx-0 tablet:grid tablet:grid-cols-3 tablet:gap-6 tablet:overflow-visible tablet:px-0"
       >
         {/* Each card is as wide as the content column (328px on a 360px
             screen, as designed), so the next card never peeks in on wider

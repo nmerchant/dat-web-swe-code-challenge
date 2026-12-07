@@ -32,7 +32,17 @@ export default function Hero({ hero }: { hero: Content["hero"] }) {
         <div className="flex flex-col gap-6">
           <h1
             id="hero-heading"
-            className="text-600 leading-9 font-black text-neutral-1000 tablet:text-700 tablet:leading-14 desktop:text-900 desktop:leading-18"
+            // Phone: the size grows with the screen so the longer line fills
+            // about 83% of the row on any phone (the 360 frame fills 82%),
+            // up to 48px, the tablet size. Wider system fonts fill more
+            // (up to about 95%), still on two lines. A fixed
+            // size left wide phones at about 67%. Line height keeps the
+            // frame's 36/34 ratio. Max width 9.5em is wide enough for
+            // "Freight Brokers" but never the whole title, so it always takes
+            // two lines; balanced wrapping puts the break after "Solutions
+            // for" whatever the system font (iOS's San Francisco otherwise
+            // left "Brokers" alone).
+            className="max-w-[9.5em] text-[length:clamp(28px,calc(10.8vw_-_3.4px),48px)] leading-[1.06] text-balance font-black text-neutral-1000 tablet:max-w-none tablet:text-700 tablet:leading-14 desktop:text-900 desktop:leading-18"
           >
             {hero.heading}
           </h1>
@@ -46,9 +56,12 @@ export default function Hero({ hero }: { hero: Content["hero"] }) {
                 <BankIcon className="size-6 text-primary-500" />
               </span>
               <p className="text-300 leading-[22px] text-primary-700">
+                {/* The space keeps the two content.json fields as separate
+                    sentences for screen readers, copy and reader mode; the
+                    block line break hides it on screen. */}
                 <strong className="block font-bold">
                   {hero.callout.heading}
-                </strong>
+                </strong>{" "}
                 {hero.callout.text}
               </p>
             </div>

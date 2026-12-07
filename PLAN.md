@@ -25,7 +25,8 @@ Type styles used (size / line height):
 |---|---|---|
 | H1 (hero) | 60 / 72, black weight (48 / 56 at 960) | 34 / 36 |
 | H2 (features heading) | 34 / 36, bold | 20 / 24, black weight |
-| H3 (spotlight, form heading) | 24 / 28, black weight | 24 / 28 |
+| Spotlight heading (H2) | 24 / 28, black weight | 16 / 22 (the layer stores a stale 24) |
+| Form heading | 24 / 28, black weight | 24 / 28 |
 | Card title | 20 / 24, black weight | 16 / 22 |
 | Body | 16 / 22 | 14 / 20 or 16 / 22 |
 | Hero paragraph | 16 / 22 | 16 / 22 |
@@ -75,12 +76,12 @@ Build order: 1 first, then 2 to 8 in any order, then 9 and 10. 11 is extra credi
   - `contract-bid.png`: feature card 3 (Get on the routing guide)
   - `spotlight-background.png`: background of both spotlight panels
 
-### 2. Sticky header (static image)
+### 2. Sticky header
 
 *As a broker, I want navigation always in reach so that I can move around the site from anywhere on the page.*
 
-- [ ] Static image of the nav bar at each frame size, as the brief allows. Building it for real is in Extra credit below
-- [ ] Fixed to the top on scroll; offset anchor targets so the bar does not cover them
+- [x] Built for real instead of a static image (see Ticket 11)
+- [x] Pinned to the top on scroll (`position: sticky`); `scroll-padding-top` (76px phone, 64px from 960) keeps anchor targets and focused fields clear of it. "Get started" lands the form exactly at the header's bottom edge
 
 ### 3. Hero
 
@@ -99,6 +100,8 @@ Done: `components/Hero.tsx`. Measured at 360 / 960 / 1440: image 328 x 202, 405 
 - [x] "Get started" scrolls to the authority form (`#get-authority`). Smooth scroll, turned off for visitors who ask their system for reduced motion. Works once the form exists (Ticket 6)
 - [x] Tablet: 435px text, 405 x 249 image, gap 32px, padding 56 / 44
 - [x] Phone: stacked; callout button goes full width under the text; image last (327 x 201)
+- [x] Phone H1 (revised): size scales with the screen, `clamp(28px, 10.8vw - 3.4px, 48px)`, so the longer line fills about 83% of the row on every phone (the 360 frame fills 82%; wider fonts reach about 94%), topping out at the tablet's 48px around 480. Line height keeps the frame's 36/34 ratio. `max-w-[9.5em]` (relative to the font, so it scales too) plus `text-balance` keep it on two lines, broken after "Solutions for", for every font tested from 320 to 959. Replaces the fixed-35px version below, which only filled about 67% on wide phones
+- [x] (superseded) Phone H1: 35px (design 34px, `text-600`) because the system font runs narrower than Sequel Sans; lines measure 224 / 267px vs the frame's 226 / 268. Capped at 328px (`max-w-82`) so it wraps at every phone width up to 959 (before, it fit on one line from about 500px), and `text-balance` so the break lands after "Solutions for" as in the 360 frame whatever the system font (on iOS, San Francisco fit "Solutions for Freight" on one line and left "Brokers" alone; the width cap alone only worked for the Windows font). Verified with five fonts, narrow to wide. Not a token size: a deliberate one-off
 
 ### 4. Features: "Broker freight with confidence"
 
@@ -120,60 +123,70 @@ Done: `components/Features.tsx`. Measured at 360 / 960 / 1440: panels, image ins
 
 *As a broker, I want to see what the products look like so that I can research before talking to sales.*
 
-- [ ] One reusable component driven by `mediaPosition` ("Load Board and Beyond" media right, "Market Insights" media left)
-- [ ] Text column 439px: title, description, then three benefits (24px check-circle icon, bold 16 / 22 text, 16px between rows)
-- [ ] Media 705 x 461: dark rounded panel (radius 8px) with a background image and the screenshot inset
-- [ ] Gap 72px between text and media; text vertically centered
-- [ ] Tablet: 351px text, 449 x 320 media
-- [ ] Phone: media first (328 x 236), then text, for both spotlights
-- [ ] Divider line above each spotlight
+Done: `components/Spotlight.tsx`. Measured at 360 / 960 / 1440: section heights (701 and 496 at 1440 and 960), media sizes and text positions match the frames; no console errors.
+
+- [x] One reusable component driven by `mediaPosition` ("Load Board and Beyond" media right, "Market Insights" media left). Each spotlight is its own section with an H2. The text comes first in the markup either way, so screen readers hear the heading before the image
+- [x] Text column 439px: title, description (8px below), then three benefits 16px below (24px check-circle icon in `neutral-1000`, bold 16 / 22 text, 16px between rows)
+- [x] Media 705 x 461: `surface-dark` panel (radius 8px), the trucks photo at 20% opacity filling it, and the screenshot centered on top (about 87% of the panel width; the frames vary between 86% and 90%)
+- [x] Gap 72px between text and media; text vertically centered. Columns keep the frames' proportions between 960 and 1440
+- [x] Tablet: 351px text, 449 x 320 media
+- [x] Phone: media first (328 x 236), 24px gap, then text, for both spotlights. Title 16 / 22, text 14 / 20
+- [x] Divider line above each spotlight (`app/page.tsx`)
+- [x] Screenshots: spotlight 1 is `load-board.png`, spotlight 2 is `rateview.png`, as in the 1440, 960 and 360 frames
 
 ### 6. Authority form
 
 *As a broker without authority, I want to request it on this page so that I don't have to call anyone.*
 
-- [ ] Section id `get-authority`; centered 576px column; heading "Get Your Authority" centered
-- [ ] Eight fields from `content.json`, two columns (24px column gap, 29px row gap); one column on phone
+- [x] Section id `get-authority`; centered 576px column; heading "Get Your Authority" centered (20 / 24 black on phone, 34 / 36 bold from 960, per the linked styles)
+- [x] Eight fields from `content.json`, two columns (24px column gap, 29px row gap); one column on phone
   - First Name, Last Name, Email, Phone, Company Name (required)
   - Company Type, State, Transportation Role (selects, optional)
-- [ ] Field: 56px tall, 16px padding, white fill, label shown inside the field at 16 / 22 in `neutral-500`
-- [ ] Field states
+- [x] Field: 56px tall, 16px padding, white fill, label shown inside the field at 16 / 22 in `neutral-500`
+- [x] Field states (from the "Text Input" component set, 56px variant)
   - Default: 1px `neutral-400` border
-  - Hover: 1px dark border (`#192129`)
-  - Focus: 2px `primary-500` border
-  - Filled: label floats to the top border at 12 / 16
-  - Error: red border and label (`#e10600`), helper text 12 / 16 under the field
-- [ ] "Authority Needed?" group: Trucker, Broker, Other; 16px square checkboxes, 14 / 20 labels, 32px apart in a row; stacked 16px apart on phone
-- [ ] Consent text 14 / 20
-- [ ] Full-width Submit button, 36px tall
-- [ ] Native required and type validation; submit goes nowhere, per the brief
-- [ ] Option lists for the three selects are not in the design or `content.json`; supply sensible ones (US states, etc.) and note it
+  - Hover: 1px dark border (`#192129`, mapped to `neutral-1000`)
+  - Focus: 2px `primary-500` border; an empty field keeps its label inside, as drawn
+  - Filled: label floats to the top border at 12 / 16 (`primary-500` while focused)
+  - Error: red border and label (`#e10600`), 2px when focused; helper text 12 / 16 under the field (the component's hidden "Helper text" row)
+- [x] "Authority Needed?" group: Trucker, Broker, Other; 16px square checkboxes, 14 / 20 labels, 32px apart in a row; stacked 16px apart on phone. Error uses the "Checkbox Error" variant (red border)
+- [x] Consent text 14 / 20
+- [x] Full-width Submit button, 36px tall
+- [x] Validation on submit (custom, `noValidate`): required fields, email format, 10-digit US phone, at least one authority type. Errors tied to fields with `aria-invalid` and `aria-describedby`; focus moves to the first invalid field; a message clears as soon as its field is fixed. Submit goes nowhere, per the brief
+- [x] Valid submit: a simulated 2s request with a custom "lane" loader in the button (three route stops, a load travelling origin to destination, each stop lighting as it passes; `aria-disabled` + `aria-busy`, "Submitting" for screen readers). Then the form fades out (200ms), the area eases from the form's height to the thank-you message's (500ms), and the message draws in: gradient ring ("Gradient/Blue 5"), check, then text. The heading takes focus. Reduced motion: no travel or drawing; the stops only pulse and the swap is instant. Keyframes in `globals.css`
+- [x] Option lists for the three selects are not in the design or `content.json`; placeholder lists live in `lib/formOptions.ts`. The selects use the library's ArrowDropDown icon (the design draws no chevron)
+- Done: positions match the 360, 960 and 1440 frames (consent wraps one line shorter because of the font)
 
 ### 7. Sticky "Get started today" bar
 
 *As a broker, I want the next step always visible so that I can act when I'm ready.*
 
-- [ ] Dark bar (`#192129`) fixed to the bottom of the viewport, padding 32 / 56
-- [ ] Heading 24 / 28 bold and one line of 14 / 20 text, both in `neutral-050`
-- [ ] "Learn more" (ghost) and "Request a demo" (primary) on the right, gap 24px
-- [ ] Tablet: 20 / 24 heading, text wraps to two lines
-- [ ] Phone: stacked, padding 24px, full-width buttons, primary first
-- [ ] Add bottom page padding equal to the bar height so it never covers the footer
+- [x] Dark bar (`surface-dark`) pinned to the bottom of the viewport, padding 32 / 56 (`components/CtaBar.tsx`)
+- [x] Heading 24 / 28 bold and one line of 14 / 20 text, both in `neutral-050`
+- [x] "Learn more" (ghost) and "Request a demo" (primary, gradient) on the right, gap 24px
+- [x] Tablet: 20 / 24 heading. The text fits one line with the system font (Figma wraps it to two), so the bar is 116px instead of 136px
+- [x] Phone: stacked, padding 24px, full-width buttons, primary first (visually; markup keeps content order so keyboard order matches desktop). 216px instead of 236px, same font reason
+- [x] Never covers the footer: instead of bottom page padding, the bar is the last element in `<main>` with `position: sticky; bottom: 0`, so it docks above the footer when you reach it
+- [x] `scroll-padding-bottom` on `html` reserves the bar's height, so focused fields and scroll targets never end up behind it (WCAG 2.4.11)
 
-### 8. Footer (static image)
+### 8. Footer
 
 *As a visitor, I want the standard footer links so that I can find company and support pages.*
 
-- [ ] Static image of the footer at each frame size, as the brief allows. Building it for real is in Extra credit below
+- [x] Built for real instead of a static image (see Ticket 11)
 
 ### 9. Responsive and accessibility pass
 
-- [ ] Compare against all three frames at 1440, 960 and 360
-- [ ] Check widths between the frames (for example 600px and 1200px) so nothing breaks in the gaps
-- [ ] One H1, ordered headings, `header` / `main` / `footer` landmarks
-- [ ] Labelled fields; `fieldset` and `legend` for the checkbox group
-- [ ] Keyboard pass with visible focus on every control
-- [ ] No console errors
+Checked headless (Playwright + axe-core 4.14, WCAG 2.2 AA + best practice) at 320, 360, 414, 600, 768, 959, 960, 1024, 1200, 1439, 1440 and 1920.
+
+- [x] Compare against all three frames at 1440, 960 and 360 (each section was measured against its frame when built)
+- [x] Widths between the frames: no horizontal overflow at any width (only the hero's blurred shapes extend past the edge, clipped). Fixed: footer review badges left one badge alone on a row at 600 to 850 and 960 to 990; now capped to 2 + 2 below 960, and 48px gaps from 960 to 1439 so all four fit (64px at 1440 as designed)
+- [x] One H1, ordered headings (H1, then H2 per section, H3 per feature card), `header` / `main` / `footer` landmarks, two named navs (Main, Footer), each section labelled by its heading, `lang="en"`, page title
+- [x] Every field labelled; `fieldset` + `legend` "Authority Needed?" for the checkboxes; axe clean on the form's error state
+- [x] Keyboard pass at 360 and 1440: every tab stop shows the focus outline and none is hidden behind the pinned header or bar (WCAG 2.4.11). Fixed: the shadcn components' `outline-none` also reset the outline style, so the desktop nav links and the phone menu's accordion buttons had no visible focus; removed it (browsers already hide outlines for mouse focus). Fixed: the phone swipe row scrolled but couldn't be reached by keyboard (axe `scrollable-region-focusable`); it is now a tab stop with a name while it scrolls, and not as a grid
+- [x] Phone menu open and desktop dropdown open: axe clean, except Radix's hidden focus proxy span in the open dropdown (`aria-hidden-focus`), which is intentional in Radix and a known axe flag
+- [x] No console errors at any width
+- [x] Footer column links were 16px tall with no gap (the design's spacing), below the 24px minimum target size (WCAG 2.5.8, axe `target-size`). Neil chose to add 8px between links (`grid content-start gap-2`; `content-start` stops shorter columns stretching to the tallest one's height in the subgrid). Footer is 696px at 1440 vs the design's 651. axe now clean at 360, 960 and 1440. SPEC notes the design's AA failure needs approval
 
 ### 10. Docs
 
@@ -182,18 +195,27 @@ Done: `components/Features.tsx`. Measured at 360 / 960 / 1440: panels, image ins
 
 ### 11. Extra credit: build the header and footer
 
-Only after 1 to 10 are done. Replaces the static images from tickets 2 and 8.
+Done ahead of 9 and 10, at Neil's request. Replaces the static images from tickets 2 and 8.
 
-- [ ] Header
-  - Desktop bar: 64px, dark (`surface-dark`), padding 48px, logo left
-  - Links: Products, Solutions, Resources (each with a chevron), Contact; 20px, gap 48px
-  - Search icon, Login (outline), Sign up (primary), gap 16px between the buttons
-  - Tablet: same layout, 16px links, 16px gaps, 24px side padding, smaller logo
-  - Phone: 76px, logo plus menu icon only, 16px padding
-  - Decide dropdown, search and phone menu behavior (not designed) and record it in `SPEC.md`
-- [ ] Footer
-  - 651px tall on desktop, `neutral-1000` background, padding 48 / 96
-  - Built from `content.json`: four link columns, social icons, app download, legal links, copyright
+- [x] shadcn for the interactive parts (Sheet, Navigation Menu, Accordion on Radix), added by hand with a manual `components.json` (`shadcn init` would overwrite `globals.css` with its own theme). Restyled to the tokens: `tablet:` breakpoints, `surface-dark`, focus outline, `ExpandMoreIcon` / `CloseIcon` from `icons.tsx`. `lib/utils.ts` `cn` is extended with the font-size scale, otherwise `text-300` was dropped when merged with a text color
+- [x] Header (`Header.tsx`, `DesktopNav.tsx`, `MobileMenu.tsx`)
+  - Desktop bar: 64px, `surface-dark`, padding 48px, logo 35px tall; links 20 / 24 light, 48px apart
+  - Tablet: 16 / 28 links, 16px gaps, 24px padding, 29px logo
+  - Phone: 76px, 33px logo plus a menu button opening a right-side Sheet: links (menus as an Accordion), Search, then full-width Login / Sign up. Focus trapped, Escape and backdrop close, focus returns to the button, choosing a link closes it
+  - Menus: `content.json` flags Products, Solutions, Resources with `hasMenu` but gives no items, so each borrows the footer column with the same heading. Solutions has no column, so it is a plain link
+  - Current link (`current` in `content.json`) is near-white with `aria-current="page"`; the Figma frames disagree on which link is current
+  - Hover (and an open dropdown): near-white, bold, 1px underline 2px below the baseline, as the Figma nav component draws "Products". A hidden bold copy of each label (`.nav-label::after`, empty alt text so screen readers skip it) reserves the bold width, so nothing shifts. Uses a named Tailwind group (`group/link`) because shadcn's list also carries `group`
+  - Sign up is a new `solid` Button variant (drawn plain `primary-500`, no gradient); Search is a link to `#`
+  - Logo rebuilt as SVG from the Figma vector data (`public/images/dat-logo.svg`)
+- [x] Footer (`Footer.tsx`)
+  - `neutral-1000`, padding 48 / 96, 1248px max; rows 12px apart with `neutral-300` rules
+  - Column headings and links are centered in each column (Figma text boxes are 128px wide, center-aligned; first built left-aligned because the .fig helper didn't print text alignment, now it does). The phone 2 x 2 grid centers too
+  - Columns 128px, 48px apart, with headings on one row and a full-width rule under them (CSS subgrid, so each column stays one heading plus list in the markup); 2 x 2 grid on phone (phone layout is ours; the 360 frame has no footer)
+  - Social icons extracted from Figma; App Store and Google Play badges are the official artwork (Wikimedia Commons SVGs), replacing the Figma badge whose text wraps; review badges exported from Figma
+  - Small text uses `neutral-400` instead of the design's `neutral-500` (3.7:1, below AA)
+  - A few px taller than the 651px frame at 1440: our rules take 1px each where Figma's take none
+- [x] Verified headless at 360 / 960 / 1440: sizes match the frames, dropdowns open on hover and keyboard and close on leave and Escape, mobile Sheet focus trap holds, no console errors
+- [ ] Record in `SPEC.md` (pending Neil's approval of the wording)
 
 ## Design issues to decide
 
@@ -208,6 +230,7 @@ Only after 1 to 10 are done. Replaces the static images from tickets 2 and 8.
 | Phone sticky bar | 236px tall, about a third of a phone screen | Consider a compact version; note it in `SPEC.md` |
 | Checkboxes or radios | "Authority Needed?" uses checkbox components | Keep checkboxes (multiple selections allowed as drawn) |
 | Field labels | Form fields in the design all read "Label" | Use the labels in `content.json` |
+| Prototype spotlight images | The "Prototype" frame (Designs page, far left of the canvas, a 1440 x 888 window whose content scrolls inside it) has an older three-image collage in both spotlights. It only shows when the prototype is played, so it's invisible on the canvas. The 1440, 960 and 360 frames show one product screenshot each | Follow the three frames |
 | Missing tablet divider | The 1440 and 360 frames have a divider between the two spotlights; the 960 frame doesn't | Show it at every width, for consistency |
 
 ## Token gaps
