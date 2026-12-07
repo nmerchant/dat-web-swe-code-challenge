@@ -76,6 +76,68 @@
   --color-error: #e10600;
 }
 
+/*
+  The primary buttons on the page use the Figma color style "Gradient/Blue 5":
+  primary-500 on the left fading to a purple that tokens.css doesn't have.
+*/
+@theme {
+  --color-gradient-blue-end: #9900e0;
+}
+
+/*
+  Breakpoints match the Figma frames: phone (base), 960+ and 1440.
+  Tailwind's default sm/md/lg/xl are removed so only these exist.
+*/
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 60rem;
+  --breakpoint-desktop: 90rem;
+}
+
+/*
+  Page side padding and section vertical padding change per frame, so they
+  are variables that switch at each breakpoint. px-gutter and py-section
+  then work everywhere without repeating breakpoint classes.
+*/
+:root {
+  --page-gutter: 16px;
+  --section-space: 48px;
+
+  @variant tablet {
+    --page-gutter: 44px;
+    --section-space: 88px;
+  }
+
+  @variant desktop {
+    --page-gutter: 112px;
+    --section-space: 120px;
+  }
+}
+
+@theme inline {
+  --spacing-gutter: var(--page-gutter);
+  --spacing-section: var(--section-space);
+}
+
+/*
+  Content column: the frame width minus its side padding (328 / 872 / 1216
+  at 360 / 960 / 1440). Past 1440 the content stops at 1216px and centers.
+*/
+@utility page-container {
+  width: 100%;
+  max-width: calc(1216px + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* "Get started" links jump to the form; glide there unless the visitor has
+   asked their system for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--color-neutral-000);
   color: var(--color-neutral-1000);
