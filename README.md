@@ -1,4 +1,4 @@
-Neil Merchant — Code Challenge Submission
+# Neil Merchant — Code Challenge Submission
 
 ## Overview
 
