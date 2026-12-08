@@ -60,10 +60,10 @@ Node.js v20.9 or newer - suggested v24+
 ## How to run locally
 1. Download or clone this repository
 2. Run the following:
-     ```
-     $ npm install
-     $ npm run dev
-     ```
+ ```
+$ npm install
+$ npm run dev
+```
 3. Open http://localhost:3000
 
 To build and run an optimized package for production:
