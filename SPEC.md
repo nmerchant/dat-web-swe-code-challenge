@@ -22,10 +22,14 @@
      - This file is meant specifically for me to explain my thought process, not to be used by the AI models as their ledger or a place to dump slop.  Any AI changes to this file should be minimal, and must at least be filtered by my brain and align with what I'm actually thinking.
 5. "Make note of any specific decisions related to performance, etc at the bottom of PLAN.md."
      - PLAN.md is meant to be the AI's primary reference for its own work, so this is a fine place for it to take notes on any decisions that we can then reference later on.
-6. "Verify the visual accuracy by comparing to this screenshot. <insert screenshot>"
+6. "Verify the visual accuracy by comparing to this screenshot. (insert screenshot)"
      - AI did a pretty good job of translating the Figma file to working code, but was not able to get every single detail correctly.  It misread some button border radius data, couldn't tell there was a gradient on a button, and misread some text weight and sizing.  One example was that a font size was set on a parent layer that contained text (18px), but did not get passed down correctly, and Claude read that layer instead of the actual text's font size (16px).  Providing screenshots allowed it to recognize these gaps and apply appropriate fixes.
 7. "Find a better 'Download on App Store' image -  the one in the Figma has broken text wrapping."
      - Claude had extracted the badge exactly as it was in the file. I noticed the broken text wrapping, and swapped both store badges for the official Apple and Google artwork.
+8. "Do a full analysis of this repo and identify any files or sections of files that are extraneous, unnecessary, or could be cleaned up." (ran at the very end)
+     - Claude reviewed every tracked file and its dependencies, and came up with a list of changes worth implementing, as well as a number that it considered optional but not worth implementing at this time.  It identified some typos, a formatting mistake in the README.md, and unused parts of our shadcn components that are not being utilized and could be trimmed down. 
+9. "If we had more time, we would implement unit tests, a validation library, clean up types, and some additional UX i.e. the search bar.  Is there anything else that comes to mind that we could do if I had more time?"
+     - This is an AI use case I frequently utilize: having it brainstorm new features and any opportunities to offer suggestions on clean up or improve what we're building.  It suggested to include accessibility in unit tests, including visual checks, measure page performance using Lighthouse / Core Web Vitals, and implement SEO and analytics.
 
 ## Design token usage
 
